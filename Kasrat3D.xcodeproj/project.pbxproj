@@ -11,10 +11,13 @@
 		4B3D00000000000000000016 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = "<group>"; };
 		4B3D00000000000000000002 /* data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = data; path = "vendor/talktofit-3d-exercises/data"; sourceTree = "<group>"; };
 		4B3D00000000000000000005 /* Kasrat3D.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kasrat3D.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B3D00000000000000000030 /* Kasrat3DUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Kasrat3DUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B3D00000000000000000031 /* Kasrat3DUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Kasrat3DUITests; sourceTree = "<group>"; };
 		4B3D00000000000000000006 /* Kasrat3D */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Kasrat3D; sourceTree = "<group>"; };
 		4B3D00000000000000000007 = {
 			isa = PBXGroup;
 			children = (
+				4B3D00000000000000000031 /* Kasrat3DUITests */,
 				4B3D00000000000000000006 /* Kasrat3D */,
 				4B3D00000000000000000016 /* assets */,
 				4B3D00000000000000000002 /* data */,
@@ -26,6 +29,7 @@
 			isa = PBXGroup;
 			children = (
 				4B3D00000000000000000005 /* Kasrat3D.app */,
+				4B3D00000000000000000030 /* Kasrat3DUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -77,6 +81,87 @@
 			productReference = 4B3D00000000000000000005 /* Kasrat3D.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4B3D00000000000000000032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B3D00000000000000000033 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B3D00000000000000000039 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4B3D0000000000000000000E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B3D0000000000000000000C;
+			remoteInfo = Kasrat3D;
+		};
+		4B3D00000000000000000038 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B3D0000000000000000000C /* Kasrat3D */;
+			targetProxy = 4B3D00000000000000000039 /* PBXContainerItemProxy */;
+		};
+		4B3D00000000000000000034 /* Kasrat3DUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B3D00000000000000000035;
+			buildPhases = (
+				4B3D00000000000000000032 /* Sources */,
+				4B3D00000000000000000033 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4B3D00000000000000000038 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4B3D00000000000000000031 /* Kasrat3DUITests */,
+			);
+			name = Kasrat3DUITests;
+			productName = Kasrat3DUITests;
+			productReference = 4B3D00000000000000000030 /* Kasrat3DUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		4B3D00000000000000000036 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kasrat3d.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Kasrat3D;
+			};
+			name = Debug;
+		};
+		4B3D00000000000000000037 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kasrat3d.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Kasrat3D;
+			};
+			name = Release;
+		};
+		4B3D00000000000000000035 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B3D00000000000000000036 /* Debug */,
+				4B3D00000000000000000037 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		4B3D0000000000000000000E /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
@@ -96,6 +181,7 @@
 			productRefGroup = 4B3D00000000000000000008 /* Products */;
 			targets = (
 				4B3D0000000000000000000C /* Kasrat3D */,
+				4B3D00000000000000000034 /* Kasrat3DUITests */,
 			);
 		};
 		4B3D00000000000000000011 /* Debug */ = {

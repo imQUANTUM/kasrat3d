@@ -12,11 +12,11 @@ permissions:
 
 jobs:
   build:
-    # Two kinds of Mac, because GitHub sometimes has no free one of a kind. One green build is enough.
+    # A few kinds of Mac, because GitHub sometimes has no free one of a kind. One green build is enough.
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-15-intel]
+        mac: [macos-26, macos-15, macos-15-intel]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:

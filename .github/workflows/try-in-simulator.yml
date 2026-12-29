@@ -1,0 +1,32 @@
+# Opens the app in an iPhone simulator, taps through it and keeps a picture of every screen.
+name: Try in simulator
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  tour:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the 3D exercises
+        uses: actions/checkout@v7
+        with:
+          repository: cihataykas/talktofit-3d-exercises
+          ref: 61230a8e997d0199d31db7978fc77ba22f13c1dd
+          path: vendor/talktofit-3d-exercises
+      - name: Tap through the app
+        run: |
+          set -o pipefail
+          phone=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -vE 'SE|e \(' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl list devices available | grep "$phone"
+          xcodebuild test -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E 'error:|Test Case|\*\* TEST|warning: .*Kasrat3D/'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: /tmp/shots
