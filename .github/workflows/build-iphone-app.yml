@@ -12,7 +12,12 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Two kinds of Mac, because GitHub sometimes has no free one of a kind. One green build is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -25,6 +30,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
+          xcodebuild -version
           xcodebuild build -project Kasrat3D.xcodeproj -scheme Kasrat3D -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
       - name: Show the errors
@@ -40,6 +46,6 @@ jobs:
           ls -lh Kasrat3D.ipa
       - uses: actions/upload-artifact@v7
         with:
-          name: Kasrat3D
+          name: Kasrat3D-${{ matrix.mac }}
           path: Kasrat3D.ipa
           compression-level: 0
