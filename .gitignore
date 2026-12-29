@@ -1,0 +1,6 @@
+vendor/
+build/
+out/
+*.ipa
+.DS_Store
+xcuserdata/

@@ -1,0 +1,45 @@
+# Builds the app on a Mac at GitHub, so no Mac is needed at home. The result is not signed yet:
+# Sideloadly signs it with your own Apple ID while it installs the app.
+name: Build iPhone app
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the 3D exercises
+        uses: actions/checkout@v7
+        with:
+          repository: cihataykas/talktofit-3d-exercises
+          ref: 61230a8e997d0199d31db7978fc77ba22f13c1dd
+          path: vendor/talktofit-3d-exercises
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Kasrat3D.xcodeproj -scheme Kasrat3D -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
+      - name: Show the errors
+        if: failure()
+        run: |
+          { echo '### Errors'; echo '```'; grep -E 'error:' build.log | sort -u | head -50; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Make the .ipa
+        run: |
+          app=build/Build/Products/Release-iphoneos/Kasrat3D.app
+          test -x "$app/Kasrat3D" && test -f "$app/data/catalog.json" && test -f "$app/assets/meta.json"
+          mkdir -p out/Payload && cp -R "$app" out/Payload/
+          (cd out && zip -qry ../Kasrat3D.ipa Payload)
+          ls -lh Kasrat3D.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Kasrat3D
+          path: Kasrat3D.ipa
+          compression-level: 0
