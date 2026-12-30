@@ -7,6 +7,9 @@ on:
       test:
         description: One test to run, for example testWorkout. Empty runs all.
         default: ''
+      times:
+        description: How often to run it. It stops at the first failure.
+        default: '1'
 
 permissions:
   contents: read
@@ -36,7 +39,7 @@ jobs:
           mkdir -p /tmp/samples
           (n=0; while sleep 20; do p=$(pgrep -x Kasrat3D | head -1); [ -n "$p" ] && n=$((n+1)) && sample "$p" 2 -file "/tmp/samples/$n.txt" > /dev/null 2>&1; done) &
           only="${{ inputs.test }}"
-          xcodebuild test ${only:+-only-testing:Kasrat3DUITests/TourTests/$only} -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
+          xcodebuild test ${only:+-only-testing:Kasrat3DUITests/TourTests/$only} -test-iterations ${{ inputs.times }} -run-tests-until-failure -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E 'error:|Test Case|\*\* TEST|warning: .*Kasrat3D/'
       - name: Why the app stopped
         if: failure()

@@ -12,10 +12,11 @@ struct ProgressTab: View {
         if !logs.isEmpty {
           Section {
             HStack(spacing: 12) {
-              Tile(value: "\(report.workoutsThisWeek)", label: "this week")
+              Tile(value: "\(report.workoutsThisWeek)", label: "workouts this week")
               Tile(value: "\(report.minutesThisWeek)", label: "minutes this week")
               Tile(value: "\(report.weekStreak)", label: "weeks in a row")
             }
+            .fixedSize(horizontal: false, vertical: true)
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
           }

@@ -262,6 +262,7 @@ private struct SessionSummary: View {
           Tile(value: "\(log.sets.count)", label: "sets")
           if log.volume > 0 { Tile(value: kilograms(log.volume), label: "lifted") }
         }
+        .fixedSize(horizontal: false, vertical: true)
       }
       Spacer()
       Button(log == nil ? "Close" : "Save workout", action: onSave).buttonStyle(MainButton())
@@ -281,7 +282,8 @@ struct Tile: View {
       Text(value).font(.title2.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
       Text(label).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
     }
-    .frame(maxWidth: .infinity)
+    // Tiles next to each other are equally high, even if one name needs two lines.
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .padding(.vertical, 14)
     .padding(.horizontal, 6)
     .background(Color.card, in: .rect(cornerRadius: 14))
