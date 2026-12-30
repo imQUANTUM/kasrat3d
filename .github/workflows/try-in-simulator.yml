@@ -34,3 +34,12 @@ jobs:
         with:
           name: screens-${{ matrix.mac }}
           path: /tmp/shots
+      - name: Small copies of the pictures, readable from the log
+        if: always()
+        run: |
+          for f in /tmp/shots/*.png; do
+            sips -Z 1000 -s format jpeg -s formatOptions 50 "$f" --out /tmp/small.jpg > /dev/null
+            echo "PICTURE $(basename "$f" .png)"
+            base64 -i /tmp/small.jpg | fold -w 1000
+            echo "PICTURE-END"
+          done
