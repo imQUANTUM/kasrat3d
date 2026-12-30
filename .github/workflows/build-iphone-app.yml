@@ -11,12 +11,20 @@ permissions:
   contents: read
 
 jobs:
+  # Runs on Linux, so it also shows whether GitHub gives this repository any machine at all.
+  files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -c "import json; assert len(json.load(open('assets/meta.json'))) == 682"
+
   build:
     # A few kinds of Mac, because GitHub sometimes has no free one of a kind. One green build is enough.
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-15, macos-15-intel]
+        mac: [macos-26-intel, macos-26]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
