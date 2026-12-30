@@ -50,19 +50,30 @@ struct PlayerStage: View {
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
-    PlayerHost(exercise: exercise, sex: store.data.isFemale ? .female : .male, library: app.library,
-               theme: scheme == .dark ? .dark : .softBlue, playing: model.playing, speed: model.speed,
-               muscle: model.muscle, mistake: model.mistake, wrong: model.wrong, model: model)
-      .overlay {
-        switch model.status {
-        case .loading: ProgressView().controlSize(.large)
-        case .failed: ContentUnavailableView("This exercise could not be shown", systemImage: "cube.transparent")
-        case .ready: EmptyView()
-        }
-      }
+    player
       .accessibilityElement()
       .accessibilityLabel("3D model of \(exercise.name)")
       .accessibilityHint("Drag to turn, pinch to zoom, tap a muscle to show only that one")
+  }
+
+  @ViewBuilder private var player: some View {
+    #if targetEnvironment(simulator) && arch(x86_64)
+      // Apple's 3D engine stops the app when it starts in the simulator of an Intel Mac.
+      ContentUnavailableView("No 3D in this simulator", systemImage: "cube.transparent",
+                             description: Text("It needs an iPhone or a Mac with an Apple chip."))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    #else
+      PlayerHost(exercise: exercise, sex: store.data.isFemale ? .female : .male, library: app.library,
+                 theme: scheme == .dark ? .dark : .softBlue, playing: model.playing, speed: model.speed,
+                 muscle: model.muscle, mistake: model.mistake, wrong: model.wrong, model: model)
+        .overlay {
+          switch model.status {
+          case .loading: ProgressView().controlSize(.large)
+          case .failed: ContentUnavailableView("This exercise could not be shown", systemImage: "cube.transparent")
+          case .ready: EmptyView()
+          }
+        }
+    #endif
   }
 }
 
