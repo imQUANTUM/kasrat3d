@@ -35,7 +35,9 @@ jobs:
           set -o pipefail
           phone=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -vE 'SE|e \(' | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl list devices available | grep "$phone"
-          # Every 20 seconds, note what the app is doing. That shows where it is stuck if it stops answering.
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b > /dev/null
+          # Every 15 seconds, note what the app is doing. That shows where it is stuck if it stops answering.
           mkdir -p /tmp/samples
           (set +e; n=0; while sleep 15; do
             p=$(pgrep -x Kasrat3D | head -1)
@@ -48,7 +50,7 @@ jobs:
       - name: Why the app stopped
         if: failure()
         run: |
-          cat /tmp/sampler.log; ls /tmp/samples | wc -l
+          cat /tmp/sampler.log || true; ls /tmp/samples | wc -l
           for f in $(ls -t /tmp/samples/*.txt | head -4); do
             echo "SAMPLE $f"; grep -A 400 'Call graph' "$f" | sed -E 's/  \(in ([^)]*)\).*/ [\1]/' | cut -c1-260 | awk '/Thread_/{t++} t==1' | head -260 | sed 's/^/S /'
           done
@@ -76,6 +78,7 @@ jobs:
         if: always()
         run: |
           for f in /tmp/shots/*.png; do
+            [ -f "$f" ] || continue
             sips -Z 1000 -s format jpeg -s formatOptions 50 "$f" --out /tmp/small.jpg > /dev/null
             echo "PICTURE $(basename "$f" .png)"
             base64 -i /tmp/small.jpg | fold -w 1000
