@@ -34,7 +34,7 @@ final class TourTests: XCTestCase {
     search.typeText("pushup")
     app.staticTexts["Push Up"].firstMatch.tap()
     shot("22-picker")
-    app.buttons["Add"].firstMatch.tap()
+    app.buttons["Add 1 exercise"].tap()
     XCTAssertTrue(app.staticTexts["Push Up"].firstMatch.waitForExistence(timeout: 120))
     app.buttons["Save"].tap()
     XCTAssertTrue(app.staticTexts["My workout"].firstMatch.waitForExistence(timeout: 120))

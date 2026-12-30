@@ -29,9 +29,25 @@ jobs:
           xcrun simctl list devices available | grep "$phone"
           xcodebuild test -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E 'error:|Test Case|\*\* TEST|warning: .*Kasrat3D/'
-      - name: Crash reports
+      - name: Why the app stopped
         if: failure()
-        run: for f in ~/Library/Logs/DiagnosticReports/*asrat*; do echo "$f"; head -c 6000 "$f"; done
+        run: |
+          sleep 20
+          sysctl -n machdep.cpu.brand_string; system_profiler SPDisplaysDataType | grep -E 'Chipset|Metal|Vendor' || true
+          find ~/Library/Logs/DiagnosticReports ~/Library/Developer/CoreSimulator/Devices -name '*asrat*.ips' 2>/dev/null | tee reports.txt
+          for f in $(tail -2 reports.txt); do
+            python3 - "$f" <<'PY'
+          import json, sys
+          text = open(sys.argv[1]).read().split('\n', 1)[1]
+          r = json.loads(text)
+          print('CRASH', r.get('exception'), r.get('termination'), r.get('asi'))
+          t = r['threads'][r.get('faultingThread', 0)]
+          for x in t['frames'][:40]:
+              print('CRASH', r['usedImages'][x['imageIndex']].get('name'), x.get('symbol'), x.get('sourceFile', ''), x.get('sourceLine', ''))
+          PY
+          done
+          phone=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)
+          xcrun simctl spawn "$phone" log show --last 30m --style compact --predicate 'process == "Kasrat3D" AND (messageType == error OR messageType == fault)' 2>/dev/null | cut -c1-300 | sort -k4 -u | tail -60 | sed 's/^/APPLOG /' || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:

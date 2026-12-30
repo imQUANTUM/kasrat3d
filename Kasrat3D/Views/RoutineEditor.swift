@@ -136,18 +136,24 @@ struct ExercisePicker: View {
       .listStyle(.plain)
       .searchable(text: $filter.text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search exercises")
       .autocorrectionDisabled()
-      .navigationTitle(picked.isEmpty ? "Add exercises" : "\(picked.count) chosen")
+      // Not in the toolbar, because that is hidden during a search.
+      .safeAreaInset(edge: .bottom) {
+        if !picked.isEmpty {
+          Button("Add \(count(picked.count, "exercise"))") {
+            onAdd(picked)
+            dismiss()
+          }
+          .buttonStyle(MainButton())
+          .padding(.horizontal, 16)
+          .padding(.vertical, 10)
+          .background(Color.page)
+        }
+      }
+      .navigationTitle("Add exercises")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
         ToolbarItem(placement: .topBarTrailing) { FilterMenu(filter: $filter) }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Add") {
-            onAdd(picked)
-            dismiss()
-          }
-          .disabled(picked.isEmpty)
-        }
       }
     }
   }
