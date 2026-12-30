@@ -10,6 +10,9 @@ on:
       times:
         description: How often to run it. It stops at the first failure.
         default: '1'
+      mac:
+        description: Kind of Mac. Only those with an Apple chip (macos-26, macos-15) can show the 3D view.
+        default: macos-26-intel
 
 permissions:
   contents: read
@@ -19,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26-intel]
+        mac: ['${{ inputs.mac }}']
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
     steps:
@@ -45,7 +48,8 @@ jobs:
           done) &
           sampler=$!
           only="${{ inputs.test }}"
-          xcodebuild test ${only:+-only-testing:Kasrat3DUITests/TourTests/$only} -test-iterations ${{ inputs.times }} -run-tests-until-failure -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
+          repeat=""; [ "${{ inputs.times }}" -gt 1 ] && repeat="-test-iterations ${{ inputs.times }} -run-tests-until-failure"
+          xcodebuild test ${only:+-only-testing:Kasrat3DUITests/TourTests/$only} $repeat -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E 'error:|Test Case|\*\* TEST|warning: .*Kasrat3D/' || { kill $sampler; exit 1; }
       - name: Why the app stopped
         if: failure()
