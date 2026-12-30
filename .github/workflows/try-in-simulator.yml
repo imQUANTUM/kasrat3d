@@ -37,14 +37,19 @@ jobs:
           xcrun simctl list devices available | grep "$phone"
           # Every 20 seconds, note what the app is doing. That shows where it is stuck if it stops answering.
           mkdir -p /tmp/samples
-          (n=0; while sleep 20; do p=$(pgrep -x Kasrat3D | head -1); [ -n "$p" ] && n=$((n+1)) && sample "$p" 2 -file "/tmp/samples/$n.txt" > /dev/null 2>&1; done) &
+          (set +e; n=0; while sleep 15; do
+            p=$(pgrep -x Kasrat3D | head -1)
+            if [ -n "$p" ]; then n=$((n+1)); sudo sample "$p" 1 -file "/tmp/samples/$n.txt" > /tmp/sampler.log 2>&1; fi
+          done) &
+          sampler=$!
           only="${{ inputs.test }}"
           xcodebuild test ${only:+-only-testing:Kasrat3DUITests/TourTests/$only} -test-iterations ${{ inputs.times }} -run-tests-until-failure -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E 'error:|Test Case|\*\* TEST|warning: .*Kasrat3D/'
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E 'error:|Test Case|\*\* TEST|warning: .*Kasrat3D/' || { kill $sampler; exit 1; }
       - name: Why the app stopped
         if: failure()
         run: |
-          for f in $(ls -t /tmp/samples/*.txt | head -3); do
+          cat /tmp/sampler.log; ls /tmp/samples | wc -l
+          for f in $(ls -t /tmp/samples/*.txt | head -4); do
             echo "SAMPLE $f"; grep -A 400 'Call graph' "$f" | sed -E 's/  \(in ([^)]*)\).*/ [\1]/' | cut -c1-260 | awk '/Thread_/{t++} t==1' | head -260 | sed 's/^/S /'
           done
           sysctl -n machdep.cpu.brand_string; system_profiler SPDisplaysDataType | grep -E 'Chipset|Metal|Vendor' || true
