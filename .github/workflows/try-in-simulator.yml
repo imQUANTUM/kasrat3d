@@ -8,7 +8,11 @@ permissions:
 
 jobs:
   tour:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -28,5 +32,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screens
+          name: screens-${{ matrix.mac }}
           path: /tmp/shots
