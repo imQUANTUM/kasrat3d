@@ -67,13 +67,14 @@ private struct RoutineRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(routine.name).font(.headline)
-      Text("\(count(routine.items.count, "exercise")) · about \(routine.minutes) min").font(.subheadline).foregroundStyle(.secondary)
+      Text("\(count(routine.items.count, "exercise")) · \(routine.minutes) min").font(.subheadline).foregroundStyle(.secondary)
       if !routine.items.isEmpty {
         HStack(spacing: 4) {
           ForEach(routine.items.prefix(5)) { Thumb(id: $0.exerciseID).frame(width: 48, height: 48) }
         }
       }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, 4)
   }
 }
@@ -107,7 +108,7 @@ struct RoutineView: View {
         .disabled(routine.items.isEmpty)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(Color.page)
       }
       .navigationTitle(routine.name)
       .toolbar {

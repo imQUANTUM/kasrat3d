@@ -20,12 +20,8 @@ jobs:
       - run: python3 -c "import json; assert len(json.load(open('assets/meta.json'))) == 682"
 
   build:
-    # A few kinds of Mac, because GitHub sometimes has no free one of a kind. One green build is enough.
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26-intel, macos-26]
-    runs-on: ${{ matrix.mac }}
+    # GitHub is short of Macs with Apple chips. The Intel ones build the same app and are easier to get.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +50,6 @@ jobs:
           ls -lh Kasrat3D.ipa
       - uses: actions/upload-artifact@v7
         with:
-          name: Kasrat3D-${{ matrix.mac }}
+          name: Kasrat3D
           path: Kasrat3D.ipa
           compression-level: 0

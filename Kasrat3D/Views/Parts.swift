@@ -4,8 +4,10 @@ extension Color {
   static let page = Color(uiColor: .systemGroupedBackground)
   static let card = Color(uiColor: .secondarySystemGroupedBackground)
   static let fill = Color(uiColor: .tertiarySystemFill)
-  /// The colour of text on a button that is filled with the primary colour.
-  static let onPrimary = Color(uiColor: .systemBackground)
+  /// Black in the light look, white in the dark one. Unlike `primary` it stays solid on a blurred bar.
+  static let ink = Color(uiColor: .label)
+  /// The colour of text on a button that is filled with `ink`.
+  static let onInk = Color(uiColor: .systemBackground)
 }
 
 /// The big button of a screen.
@@ -15,9 +17,9 @@ struct MainButton: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
       .font(.headline)
-      .foregroundStyle(Color.onPrimary)
+      .foregroundStyle(Color.onInk)
       .frame(maxWidth: .infinity, minHeight: 52)
-      .background(Color.primary, in: .rect(cornerRadius: 14))
+      .background(Color.ink, in: .rect(cornerRadius: 14))
       .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.35)
   }
 }
@@ -37,7 +39,7 @@ struct QuietButton: ButtonStyle {
 struct Chip: View {
   let title: String
   var isOn = false
-  var color = Color.primary
+  var color = Color.ink
   let action: () -> Void
 
   var body: some View {
@@ -45,7 +47,7 @@ struct Chip: View {
       Text(title)
         .font(.subheadline.weight(.medium))
         .lineLimit(1)
-        .foregroundStyle(isOn ? (color == .primary ? Color.onPrimary : Color.white) : Color.primary)
+        .foregroundStyle(isOn ? (color == .ink ? Color.onInk : Color.white) : Color.primary)
         .padding(.horizontal, 14)
         .frame(minHeight: 36)
         .background(isOn ? color : Color.fill, in: .capsule)

@@ -68,10 +68,10 @@ struct ExerciseDetailView: View {
     if let added {
       Label(added, systemImage: "checkmark")
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Color.onPrimary)
+        .foregroundStyle(Color.onInk)
         .padding(.horizontal, 16)
         .frame(minHeight: 40)
-        .background(Color.primary, in: .capsule)
+        .background(Color.ink, in: .capsule)
         .padding(.bottom, 12)
         .transition(.opacity)
     }

@@ -11,9 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-26-intel]
+        mac: [macos-26, macos-15, macos-26-intel]
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - name: Get the 3D exercises
@@ -29,6 +29,9 @@ jobs:
           xcrun simctl list devices available | grep "$phone"
           xcodebuild test -project Kasrat3D.xcodeproj -scheme Kasrat3D -destination "id=$phone" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E 'error:|Test Case|\*\* TEST|warning: .*Kasrat3D/'
+      - name: Crash reports
+        if: failure()
+        run: for f in ~/Library/Logs/DiagnosticReports/*asrat*; do echo "$f"; head -c 6000 "$f"; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
